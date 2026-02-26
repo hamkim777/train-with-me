@@ -64,7 +64,6 @@
       gap: 10px;
     }
 
-    /* Connection dot */
     #connDot {
       width: 8px;
       height: 8px;
@@ -135,10 +134,7 @@
 
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    #loadingOverlay p {
-      font-size: 14px;
-      color: rgba(255,255,255,0.5);
-    }
+    #loadingOverlay p { font-size: 14px; color: rgba(255,255,255,0.5); }
 
     /* ── Cards ── */
     .card {
@@ -167,11 +163,7 @@
       margin-bottom: 14px;
     }
 
-    .plan-banner-race {
-      font-size: 22px;
-      font-weight: 800;
-      margin-bottom: 3px;
-    }
+    .plan-banner-race { font-size: 22px; font-weight: 800; margin-bottom: 3px; }
 
     .plan-banner-distance {
       font-size: 13px;
@@ -181,11 +173,7 @@
       letter-spacing: 1px;
     }
 
-    .plan-banner-meta {
-      margin-top: 10px;
-      font-size: 12px;
-      color: rgba(255,255,255,0.5);
-    }
+    .plan-banner-meta { margin-top: 10px; font-size: 12px; color: rgba(255,255,255,0.5); }
 
     /* ── Form ── */
     .form-group { margin-bottom: 13px; }
@@ -211,10 +199,7 @@
       -webkit-appearance: none;
     }
 
-    input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 
     textarea { resize: vertical; min-height: 76px; }
 
@@ -234,12 +219,93 @@
     }
 
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
     .btn-primary { background: var(--accent); color: white; }
     .btn-primary:not(:disabled):active { background: var(--accent-hover); }
-
     .btn-danger { background: #fee2e2; color: #dc2626; }
     .btn-danger:not(:disabled):active { background: #fecaca; }
+
+    /* ── Week Ahead ── */
+    .week-ahead-wrap { margin-bottom: 16px; }
+
+    .week-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .week-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 2px 1px 8px;
+    }
+
+    .week-scroll::-webkit-scrollbar { display: none; }
+
+    .week-day {
+      flex: 0 0 76px;
+      background: white;
+      border-radius: 12px;
+      padding: 11px 8px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border: 1.5px solid transparent;
+      transition: transform 0.12s;
+    }
+
+    .week-day.has-workout {
+      cursor: pointer;
+      border-color: rgba(249,115,22,0.4);
+    }
+
+    .week-day.has-workout:active { transform: scale(0.96); }
+
+    .week-day.is-today {
+      background: var(--primary);
+      color: white;
+    }
+
+    .wk-name {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      opacity: 0.5;
+      margin-bottom: 4px;
+    }
+
+    .wk-num {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 7px;
+    }
+
+    .wk-workout {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .is-today .wk-workout { color: #fdba74; }
+
+    .wk-rest {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(100,116,139,0.25);
+      margin: 0 auto;
+    }
 
     /* ── Workout card ── */
     .workout-card {
@@ -271,7 +337,6 @@
       gap: 12px;
     }
 
-    /* Date block */
     .date-block {
       display: flex;
       flex-direction: column;
@@ -283,10 +348,7 @@
       flex-shrink: 0;
     }
 
-    .workout-card.is-today .date-block {
-      background: var(--today-border);
-      color: white;
-    }
+    .workout-card.is-today .date-block { background: var(--today-border); color: white; }
 
     .date-mon { font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: 0.65; }
     .date-day { font-size: 22px; font-weight: 800; line-height: 1.1; }
@@ -294,6 +356,15 @@
 
     .workout-info { flex: 1; min-width: 0; }
 
+    /* Workout header (short name) */
+    .workout-header-text {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+
+    /* Description — secondary when header exists */
     .workout-desc {
       font-size: 15px;
       font-weight: 600;
@@ -301,10 +372,14 @@
       margin-bottom: 5px;
     }
 
-    .workout-pacing {
+    .workout-desc.is-sub {
       font-size: 13px;
+      font-weight: 400;
       color: var(--text-muted);
+      margin-bottom: 4px;
     }
+
+    .workout-pacing { font-size: 13px; color: var(--text-muted); }
 
     .workout-actions {
       display: flex;
@@ -342,11 +417,10 @@
 
     .delete-btn:hover { color: #dc2626; }
 
-    /* Notes panel */
+    /* ── Notes panel ── */
     .notes-panel {
       padding: 0 16px 14px;
       border-top: 1px solid var(--border);
-      margin-top: 0;
     }
 
     .notes-label {
@@ -368,18 +442,9 @@
       color: var(--text);
     }
 
-    .note-date {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
+    .note-date { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
 
-    .note-empty {
-      font-size: 13px;
-      color: var(--text-muted);
-      font-style: italic;
-      margin-bottom: 8px;
-    }
+    .note-empty { font-size: 13px; color: var(--text-muted); font-style: italic; margin-bottom: 8px; }
 
     .note-input-row {
       display: flex;
@@ -388,11 +453,7 @@
       margin-top: 8px;
     }
 
-    .note-input-row textarea {
-      flex: 1;
-      min-height: 58px;
-      font-size: 14px;
-    }
+    .note-input-row textarea { flex: 1; min-height: 58px; font-size: 14px; }
 
     .note-save-btn {
       background: var(--accent);
@@ -411,7 +472,53 @@
     .note-save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .note-save-btn:not(:disabled):active { background: var(--accent-hover); }
 
-    /* Section titles */
+    /* ── Mood ── */
+    .mood-section { margin-bottom: 4px; }
+
+    .mood-btns {
+      display: flex;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .mood-btn {
+      flex: 1;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .mood-btn:active { transform: scale(0.96); }
+    .mood-btn.mood-great    { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .mood-btn.mood-meh      { background: #fef9c3; border-color: #eab308; color: #854d0e; }
+    .mood-btn.mood-horrible { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+    /* Mood tag shown in coach view */
+    .mood-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 20px;
+      margin-top: 12px;
+      margin-bottom: 4px;
+    }
+
+    .mood-tag.mood-great    { background: #dcfce7; color: #166534; }
+    .mood-tag.mood-meh      { background: #fef9c3; color: #854d0e; }
+    .mood-tag.mood-horrible { background: #fee2e2; color: #991b1b; }
+
+    /* ── Section headers ── */
     .section-header {
       display: flex;
       align-items: center;
@@ -419,10 +526,7 @@
       margin: 4px 0 10px;
     }
 
-    .section-title {
-      font-size: 15px;
-      font-weight: 700;
-    }
+    .section-title { font-size: 15px; font-weight: 700; }
 
     .section-count {
       font-size: 12px;
@@ -433,7 +537,7 @@
       border: 1px solid var(--border);
     }
 
-    /* Empty states */
+    /* ── Empty states ── */
     .empty-state {
       text-align: center;
       padding: 40px 24px;
@@ -442,26 +546,13 @@
 
     .empty-icon { font-size: 44px; margin-bottom: 12px; }
 
-    .empty-state h3 {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
+    .empty-state h3 { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
 
     .empty-state p { font-size: 14px; line-height: 1.5; }
 
-    /* Danger zone */
-    .danger-zone {
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-    }
-
-    .danger-zone p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
+    /* ── Danger zone ── */
+    .danger-zone { padding-top: 18px; border-top: 1px solid var(--border); }
+    .danger-zone p { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
 
     @media (max-width: 380px) {
       .app-title { font-size: 15px; }
@@ -471,7 +562,6 @@
 </head>
 <body>
 
-<!-- Loading overlay shown until initial DB fetch completes -->
 <div id="loadingOverlay">
   <div class="spinner"></div>
   <p>Connecting…</p>
@@ -495,7 +585,6 @@
   <!-- ══ COACH VIEW ══════════════════════════════════════════════════════ -->
   <div id="coachView">
 
-    <!-- No plan yet -->
     <div id="setupSection">
       <div class="empty-state" style="padding-top:32px;">
         <div class="empty-icon">🏁</div>
@@ -520,12 +609,15 @@
       </div>
     </div>
 
-    <!-- Plan exists -->
     <div id="planSection" class="hidden">
       <div id="coachBanner"></div>
 
       <div class="card">
         <div class="card-title">Add Workout</div>
+        <div class="form-group">
+          <label>Workout Header <span style="font-weight:400;opacity:.7;">(short name)</span></label>
+          <input id="wHeader" type="text" placeholder="e.g. Easy Recovery Run, Tempo Intervals" />
+        </div>
         <div class="form-group">
           <label>Date</label>
           <input id="wDate" type="date" />
@@ -555,6 +647,7 @@
   <!-- ══ TRAINEE VIEW ════════════════════════════════════════════════════ -->
   <div id="traineeView" class="hidden">
     <div id="traineeBanner"></div>
+    <div id="weekAhead"></div>
     <div id="traineeList"></div>
     <div id="traineeNoPlan" class="hidden">
       <div class="empty-state">
@@ -568,25 +661,18 @@
 </main>
 
 <script>
-  /* ── Supabase config ──────────────────────────────────────────────────────
-     Replace these two values after creating your Supabase project.
-  ── */
+  /* ── Config ─────────────────────────────────────────────────────────────── */
   const SUPABASE_URL  = 'https://kyonpvwlawcgtswtmphu.supabase.co';
   const SUPABASE_KEY  = 'sb_publishable_mol9n2W8RKq9SNA3MT-T0A_3KyK6pq0';
 
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  /* ── In-memory state (view preference stays local) ─────────────────────── */
+  /* ── State ──────────────────────────────────────────────────────────────── */
   let S = { plan: null, workouts: [] };
-  let lastSavedWid = null; // for scrolling after note save
+  let lastSavedWid = null;
 
-  function getViewPref() {
-    return localStorage.getItem('twm-view') || 'coach';
-  }
-
-  function setViewPref(v) {
-    localStorage.setItem('twm-view', v);
-  }
+  function getViewPref() { return localStorage.getItem('twm-view') || 'coach'; }
+  function setViewPref(v) { localStorage.setItem('twm-view', v); }
 
   /* ── Helpers ────────────────────────────────────────────────────────────── */
   function esc(s) {
@@ -621,7 +707,6 @@
 
   /* ── Connection indicator ───────────────────────────────────────────────── */
   function setConnected(state) {
-    // state: 'connecting' | 'live' | 'err'
     const dot = document.getElementById('connDot');
     dot.className = state === 'live' ? 'live' : state === 'err' ? 'err' : '';
     dot.title = state === 'live' ? 'Live sync on'
@@ -638,47 +723,40 @@
         sb.from('notes').select('*').order('created_at')
       ]);
 
-    if (pe || we || ne) {
-      console.error('Load error:', pe || we || ne);
-      return;
-    }
+    if (pe || we || ne) { console.error('Load error:', pe || we || ne); return; }
 
     S.plan = planRows?.[0]
       ? { name: planRows[0].name, dist: planRows[0].dist, date: planRows[0].race_date }
       : null;
 
-    // Group notes by workout_id
     const notesByWorkout = {};
     for (const n of (noteRows || [])) {
-      (notesByWorkout[n.workout_id] ||= []).push({
-        id: n.id, text: n.text, at: n.created_at
-      });
+      (notesByWorkout[n.workout_id] ||= []).push({ id: n.id, text: n.text, at: n.created_at });
     }
 
     S.workouts = (workoutRows || []).map(w => ({
-      id: w.id,
-      date: w.date,
-      desc: w.description,
+      id:     w.id,
+      date:   w.date,
+      header: w.header || '',
+      desc:   w.description,
       pacing: w.pacing || '',
-      notes: notesByWorkout[w.id] || []
+      mood:   w.mood || null,
+      notes:  notesByWorkout[w.id] || []
     }));
   }
 
-  /* ── Real-time subscription ─────────────────────────────────────────────── */
+  /* ── Real-time ──────────────────────────────────────────────────────────── */
   function subscribeRealtime() {
     sb.channel('plan-sync')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'plan'     }, handleChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'workouts' }, handleChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notes'    }, handleChange)
-      .subscribe(status => {
-        setConnected(status === 'SUBSCRIBED' ? 'live' : 'connecting');
-      });
+      .subscribe(status => setConnected(status === 'SUBSCRIBED' ? 'live' : 'connecting'));
   }
 
   async function handleChange() {
     await loadFromDB();
     render();
-    // Scroll to the card that just had a note saved (on the other device)
     if (lastSavedWid) {
       const el = document.getElementById('wcard-' + lastSavedWid);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -697,22 +775,18 @@
 
   /* ── Plan actions ───────────────────────────────────────────────────────── */
   async function createPlan() {
-    const name = document.getElementById('raceName').value.trim();
-    const dist = document.getElementById('raceDistance').value.trim();
+    const name      = document.getElementById('raceName').value.trim();
+    const dist      = document.getElementById('raceDistance').value.trim();
     const race_date = document.getElementById('raceDate').value || null;
     if (!name || !dist) { alert('Please enter a race name and distance.'); return; }
 
     const btn = document.getElementById('btnCreatePlan');
     btn.disabled = true;
     try {
-      const { error } = await sb.from('plan')
-        .upsert({ id: 'default', name, dist, race_date });
+      const { error } = await sb.from('plan').upsert({ id: 'default', name, dist, race_date });
       if (error) { alert('Error creating plan: ' + error.message); return; }
-      await loadFromDB();
-      render();
-    } finally {
-      btn.disabled = false;
-    }
+      await loadFromDB(); render();
+    } finally { btn.disabled = false; }
   }
 
   async function resetPlan() {
@@ -720,17 +794,14 @@
     const btn = document.getElementById('btnReset');
     btn.disabled = true;
     try {
-      // Deleting the plan cascades to workouts, which cascades to notes
       await sb.from('plan').delete().eq('id', 'default');
-      await loadFromDB();
-      render();
-    } finally {
-      btn.disabled = false;
-    }
+      await loadFromDB(); render();
+    } finally { btn.disabled = false; }
   }
 
   /* ── Workout actions ────────────────────────────────────────────────────── */
   async function addWorkout() {
+    const header = document.getElementById('wHeader').value.trim();
     const date   = document.getElementById('wDate').value;
     const desc   = document.getElementById('wDesc').value.trim();
     const pacing = document.getElementById('wPacing').value.trim();
@@ -739,50 +810,103 @@
     const btn = document.getElementById('btnAddWorkout');
     btn.disabled = true;
     try {
-      const { error } = await sb.from('workouts')
-        .insert({ id: uid(), plan_id: 'default', date, description: desc, pacing: pacing || null });
+      const { error } = await sb.from('workouts').insert({
+        id: uid(), plan_id: 'default', header: header || null,
+        date, description: desc, pacing: pacing || null
+      });
       if (error) { alert('Error saving workout: ' + error.message); return; }
+      document.getElementById('wHeader').value = '';
       document.getElementById('wDesc').value   = '';
       document.getElementById('wPacing').value = '';
-      await loadFromDB();
-      render();
-    } finally {
-      btn.disabled = false;
-    }
+      await loadFromDB(); render();
+    } finally { btn.disabled = false; }
   }
 
   async function deleteWorkout(id) {
     if (!confirm('Delete this workout?')) return;
     const { error } = await sb.from('workouts').delete().eq('id', id);
     if (error) { alert('Error deleting workout: ' + error.message); return; }
-    await loadFromDB();
-    render();
+    await loadFromDB(); render();
+  }
+
+  /* ── Mood ───────────────────────────────────────────────────────────────── */
+  async function setMood(wid, mood) {
+    const w = S.workouts.find(w => w.id === wid);
+    const newMood = w && w.mood === mood ? null : mood; // tap same = deselect
+    const { error } = await sb.from('workouts').update({ mood: newMood }).eq('id', wid);
+    if (error) { console.error(error); return; }
+    await loadFromDB(); render();
+    setTimeout(() => {
+      const el = document.getElementById('wcard-' + wid);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
   }
 
   /* ── Note actions ───────────────────────────────────────────────────────── */
   async function saveNote(wid) {
-    const ta   = document.getElementById('ni-' + wid);
-    const btn  = document.getElementById('ns-' + wid);
+    const ta  = document.getElementById('ni-' + wid);
+    const btn = document.getElementById('ns-' + wid);
     const text = ta.value.trim();
     if (!text) return;
 
     btn.disabled = true;
     try {
-      const { error } = await sb.from('notes')
-        .insert({ id: uid(), workout_id: wid, text });
+      const { error } = await sb.from('notes').insert({ id: uid(), workout_id: wid, text });
       if (error) { alert('Error saving note: ' + error.message); return; }
       ta.value = '';
       lastSavedWid = wid;
-      await loadFromDB();
-      render();
+      await loadFromDB(); render();
       setTimeout(() => {
         const el = document.getElementById('wcard-' + wid);
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         lastSavedWid = null;
       }, 60);
-    } finally {
-      btn.disabled = false;
+    } finally { btn.disabled = false; }
+  }
+
+  /* ── Week Ahead ─────────────────────────────────────────────────────────── */
+  function weekAheadHtml() {
+    if (!S.plan || !S.workouts.length) return '';
+
+    const today = todayISO();
+    const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const days = [];
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      const iso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      const workout = S.workouts.find(w => w.date === iso) || null;
+      days.push({ iso, isToday: iso === today, dayName: DAY_NAMES[d.getDay()], dateNum: d.getDate(), workout });
     }
+
+    // Only show if there's at least one workout in the window
+    const hasAny = days.some(d => d.workout);
+    if (!hasAny) return '';
+
+    const cards = days.map(({ iso, isToday, dayName, dateNum, workout }) => {
+      const label = workout ? (workout.header || workout.desc) : null;
+      return `
+        <div class="week-day ${isToday ? 'is-today' : ''} ${workout ? 'has-workout' : ''}"
+             ${workout ? `onclick="scrollToWorkout('${workout.id}')"` : ''}>
+          <div class="wk-name">${dayName}</div>
+          <div class="wk-num">${dateNum}</div>
+          ${label
+            ? `<div class="wk-workout">${esc(label)}</div>`
+            : `<div class="wk-rest"></div>`}
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="week-ahead-wrap">
+        <div class="week-label">Week Ahead</div>
+        <div class="week-scroll">${cards}</div>
+      </div>`;
+  }
+
+  function scrollToWorkout(id) {
+    const el = document.getElementById('wcard-' + id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   /* ── HTML builders ──────────────────────────────────────────────────────── */
@@ -798,7 +922,7 @@
   }
 
   function workoutHtml(w, isCoach) {
-    const today = todayISO();
+    const today   = todayISO();
     const isToday = w.date === today;
     const isPast  = w.date < today;
     const { month, day, dow } = parseDateParts(w.date);
@@ -811,6 +935,13 @@
       ? `<button class="delete-btn" onclick="deleteWorkout('${w.id}')" title="Delete">✕</button>`
       : '';
 
+    // Workout title block
+    const titleBlock = w.header
+      ? `<div class="workout-header-text">${esc(w.header)}</div>
+         <div class="workout-desc is-sub">${esc(w.desc)}</div>`
+      : `<div class="workout-desc">${esc(w.desc)}</div>`;
+
+    // Notes HTML
     const notesHtml = w.notes.length
       ? w.notes.map(n => `
           <div class="note-bubble">
@@ -819,13 +950,45 @@
           </div>`).join('')
       : '<div class="note-empty">No notes yet.</div>';
 
-    const inputHtml = !isCoach ? `
-      <div class="note-input-row">
-        <textarea id="ni-${w.id}" placeholder="How did this feel? Any notes for your coach…"></textarea>
-        <button id="ns-${w.id}" class="note-save-btn" onclick="saveNote('${w.id}')">Save</button>
-      </div>` : '';
+    // Notes panel differs for coach vs trainee
+    let notesPanel = '';
+    const showNotes = w.notes.length > 0 || !!w.mood || !isCoach;
 
-    const showNotes = w.notes.length > 0 || !isCoach;
+    if (showNotes) {
+      if (isCoach) {
+        const moodTag = w.mood
+          ? `<div class="mood-tag mood-${w.mood}">
+               ${w.mood === 'great' ? '😊 Great!' : w.mood === 'meh' ? '😐 Meh' : '😣 Horrible'}
+             </div>`
+          : '';
+        notesPanel = `
+          <div class="notes-panel">
+            ${moodTag}
+            <div class="notes-label">Trainee Notes</div>
+            ${notesHtml}
+          </div>`;
+      } else {
+        const moodBtns = `
+          <div class="mood-section">
+            <div class="notes-label">How did it feel?</div>
+            <div class="mood-btns">
+              <button class="mood-btn ${w.mood === 'great'    ? 'mood-great'    : ''}" onclick="setMood('${w.id}','great')">😊<br>Great!</button>
+              <button class="mood-btn ${w.mood === 'meh'      ? 'mood-meh'      : ''}" onclick="setMood('${w.id}','meh')">😐<br>Meh</button>
+              <button class="mood-btn ${w.mood === 'horrible' ? 'mood-horrible' : ''}" onclick="setMood('${w.id}','horrible')">😣<br>Horrible</button>
+            </div>
+          </div>`;
+        notesPanel = `
+          <div class="notes-panel">
+            ${moodBtns}
+            <div class="notes-label">Your Notes</div>
+            ${notesHtml}
+            <div class="note-input-row">
+              <textarea id="ni-${w.id}" placeholder="Any notes for your coach…"></textarea>
+              <button id="ns-${w.id}" class="note-save-btn" onclick="saveNote('${w.id}')">Save</button>
+            </div>
+          </div>`;
+      }
+    }
 
     return `
       <div class="workout-card ${isToday ? 'is-today' : ''} ${isPast ? 'is-past' : ''}" id="wcard-${w.id}">
@@ -836,7 +999,7 @@
             <div class="date-dow">${dow}</div>
           </div>
           <div class="workout-info">
-            <div class="workout-desc">${esc(w.desc)}</div>
+            ${titleBlock}
             ${w.pacing ? `<div class="workout-pacing">⏱ ${esc(w.pacing)}</div>` : ''}
           </div>
           <div class="workout-actions">
@@ -844,12 +1007,7 @@
             ${deleteBtn}
           </div>
         </div>
-        ${showNotes ? `
-          <div class="notes-panel">
-            <div class="notes-label">Trainee Notes</div>
-            ${notesHtml}
-            ${inputHtml}
-          </div>` : ''}
+        ${notesPanel}
       </div>`;
   }
 
@@ -890,11 +1048,13 @@
     document.getElementById('traineeNoPlan').classList.toggle('hidden', hasPlan);
     if (!hasPlan) {
       document.getElementById('traineeBanner').innerHTML = '';
-      document.getElementById('traineeList').innerHTML = '';
+      document.getElementById('weekAhead').innerHTML     = '';
+      document.getElementById('traineeList').innerHTML   = '';
       return;
     }
 
     document.getElementById('traineeBanner').innerHTML = bannerHtml(S.plan);
+    document.getElementById('weekAhead').innerHTML     = weekAheadHtml();
 
     const list = document.getElementById('traineeList');
     if (!S.workouts.length) {
@@ -941,14 +1101,12 @@
   (async () => {
     document.getElementById('wDate').value = todayISO();
     setConnected('connecting');
-
     try {
       await loadFromDB();
     } catch (e) {
-      console.error('Failed to load data:', e);
+      console.error('Failed to load:', e);
       setConnected('err');
     }
-
     document.getElementById('loadingOverlay').classList.add('hidden');
     setView(getViewPref());
     subscribeRealtime();
