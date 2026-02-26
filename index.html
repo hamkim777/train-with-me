@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Train With Me</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #0f172a;
+      --accent: #f97316;
+      --accent-hover: #ea6c0a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --today-border: #f59e0b;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    .header-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .app-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .app-title span { color: var(--accent); }
+
+    .view-toggle {
+      display: flex;
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .view-toggle button {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.55);
+      padding: 6px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .view-toggle button.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* ── Layout ── */
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* ── Plan header banner ── */
+    .plan-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: white;
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 14px;
+    }
+
+    .plan-banner-race {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .plan-banner-distance {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .plan-banner-meta {
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: 13px; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      background: white;
+      transition: border-color 0.18s;
+      -webkit-appearance: none;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea { resize: vertical; min-height: 76px; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s;
+      width: 100%;
+    }
+
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:active { background: var(--accent-hover); }
+
+    .btn-danger { background: #fee2e2; color: #dc2626; }
+    .btn-danger:active { background: #fecaca; }
+
+    /* ── Workout card ── */
+    .workout-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 11px;
+      overflow: hidden;
+      border: 1.5px solid transparent;
+      animation: fadeUp 0.2s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .workout-card.is-today {
+      border-color: var(--today-border);
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.15), var(--shadow);
+    }
+
+    .workout-card.is-past { opacity: 0.72; }
+
+    .workout-row {
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    /* Date block */
+    .date-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 7px 11px;
+      min-width: 52px;
+      flex-shrink: 0;
+    }
+
+    .workout-card.is-today .date-block {
+      background: var(--today-border);
+      color: white;
+    }
+
+    .date-mon { font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: 0.65; }
+    .date-day { font-size: 22px; font-weight: 800; line-height: 1.1; }
+    .date-dow { font-size: 10px; font-weight: 600; text-transform: uppercase; opacity: 0.65; }
+
+    .workout-info { flex: 1; min-width: 0; }
+
+    .workout-desc {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.35;
+      margin-bottom: 5px;
+    }
+
+    .workout-pacing {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .workout-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Badges */
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+
+    .badge-today  { background: var(--today-border); color: white; }
+    .badge-past   { background: #e2e8f0; color: var(--text-muted); }
+    .badge-upcoming { background: #ede9fe; color: #6d28d9; }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 15px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color 0.15s;
+      line-height: 1;
+    }
+
+    .delete-btn:hover { color: #dc2626; }
+
+    /* Notes panel */
+    .notes-panel {
+      padding: 0 16px 14px;
+      border-top: 1px solid var(--border);
+      margin-top: 0;
+    }
+
+    .notes-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin: 12px 0 8px;
+    }
+
+    .note-bubble {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 7px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .note-date {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .note-empty {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+
+    .note-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      margin-top: 8px;
+    }
+
+    .note-input-row textarea {
+      flex: 1;
+      min-height: 58px;
+      font-size: 14px;
+    }
+
+    .note-save-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      align-self: flex-end;
+      transition: background 0.15s;
+    }
+
+    .note-save-btn:active { background: var(--accent-hover); }
+
+    /* Section titles */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 0 10px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .section-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg);
+      padding: 2px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    /* Empty states */
+    .empty-state {
+      text-align: center;
+      padding: 40px 24px;
+      color: var(--text-muted);
+    }
+
+    .empty-icon { font-size: 44px; margin-bottom: 12px; }
+
+    .empty-state h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .empty-state p { font-size: 14px; line-height: 1.5; }
+
+    /* Danger zone */
+    .danger-zone {
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .danger-zone p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 380px) {
+      .app-title { font-size: 15px; }
+      .view-toggle button { padding: 5px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="app-title">train<span>·</span>with<span>·</span>me</div>
+    <div class="view-toggle">
+      <button id="btnCoach" onclick="setView('coach')">Coach</button>
+      <button id="btnTrainee" onclick="setView('trainee')">Trainee</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ══ COACH VIEW ══════════════════════════════════════════════════════ -->
+  <div id="coachView">
+
+    <!-- No plan yet -->
+    <div id="setupSection">
+      <div class="empty-state" style="padding-top:32px;">
+        <div class="empty-icon">🏁</div>
+        <h3>Create a Training Plan</h3>
+        <p>Set up the race details to get started.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Plan Details</div>
+        <div class="form-group">
+          <label>Race Name</label>
+          <input id="raceName" type="text" placeholder="e.g. Chicago Marathon" />
+        </div>
+        <div class="form-group">
+          <label>Distance</label>
+          <input id="raceDistance" type="text" placeholder="e.g. Half Marathon, 5K, 26.2 mi" />
+        </div>
+        <div class="form-group">
+          <label>Race Date <span style="font-weight:400;opacity:.7;">(optional)</span></label>
+          <input id="raceDate" type="date" />
+        </div>
+        <button class="btn btn-primary" onclick="createPlan()">Create Plan</button>
+      </div>
+    </div>
+
+    <!-- Plan exists -->
+    <div id="planSection" class="hidden">
+      <div id="coachBanner"></div>
+
+      <div class="card">
+        <div class="card-title">Add Workout</div>
+        <div class="form-group">
+          <label>Date</label>
+          <input id="wDate" type="date" />
+        </div>
+        <div class="form-group">
+          <label>Workout Description</label>
+          <textarea id="wDesc" placeholder="e.g. Easy 5 mile run with strides at the end"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Pacing Guidance <span style="font-weight:400;opacity:.7;">(optional)</span></label>
+          <input id="wPacing" type="text" placeholder="e.g. Easy effort · 9:30–10:00/mi" />
+        </div>
+        <button class="btn btn-primary" onclick="addWorkout()">Add Workout</button>
+      </div>
+
+      <div id="coachList"></div>
+
+      <div class="card">
+        <div class="danger-zone">
+          <p>Delete the entire plan and all workouts.</p>
+          <button class="btn btn-danger" onclick="resetPlan()">Reset Plan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TRAINEE VIEW ════════════════════════════════════════════════════ -->
+  <div id="traineeView" class="hidden">
+    <div id="traineeBanner"></div>
+    <div id="traineeList"></div>
+    <div id="traineeNoPlan" class="hidden">
+      <div class="empty-state">
+        <div class="empty-icon">🏃</div>
+        <h3>No plan yet</h3>
+        <p>Your coach hasn't set up a training plan yet. Check back soon!</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  /* ── Storage ───────────────────────────────────────────────────────────── */
+  const KEY = 'twm-v1';
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || fresh(); }
+    catch { return fresh(); }
+  }
+
+  function fresh() { return { plan: null, workouts: [], view: 'coach' }; }
+
+  function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+  let S = load();
+
+  /* ── Helpers ───────────────────────────────────────────────────────────── */
+  function esc(s) {
+    return String(s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+
+  function pad(n) { return String(n).padStart(2,'0'); }
+
+  function parseDateParts(iso) {
+    const [y,m,d] = iso.split('-').map(Number);
+    const date = new Date(y, m-1, d);
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const DAYS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    return { month: MONTHS[date.getMonth()], day: d, dow: DAYS[date.getDay()] };
+  }
+
+  function fullDate(iso) {
+    const [y,m,d] = iso.split('-').map(Number);
+    return new Date(y,m-1,d).toLocaleDateString('en-US', {
+      weekday:'long', month:'long', day:'numeric', year:'numeric'
+    });
+  }
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+  /* ── View switch ───────────────────────────────────────────────────────── */
+  function setView(v) {
+    S.view = v;
+    save();
+    document.getElementById('coachView').classList.toggle('hidden', v !== 'coach');
+    document.getElementById('traineeView').classList.toggle('hidden', v !== 'trainee');
+    document.getElementById('btnCoach').classList.toggle('active', v === 'coach');
+    document.getElementById('btnTrainee').classList.toggle('active', v === 'trainee');
+    render();
+  }
+
+  /* ── Plan actions ──────────────────────────────────────────────────────── */
+  function createPlan() {
+    const name = document.getElementById('raceName').value.trim();
+    const dist = document.getElementById('raceDistance').value.trim();
+    const date = document.getElementById('raceDate').value;
+    if (!name || !dist) { alert('Please enter a race name and distance.'); return; }
+    S.plan = { name, dist, date };
+    S.workouts = [];
+    save();
+    render();
+  }
+
+  function resetPlan() {
+    if (!confirm('Delete the entire plan and all workouts? This cannot be undone.')) return;
+    S = fresh();
+    save();
+    render();
+  }
+
+  /* ── Workout actions ───────────────────────────────────────────────────── */
+  function addWorkout() {
+    const date   = document.getElementById('wDate').value;
+    const desc   = document.getElementById('wDesc').value.trim();
+    const pacing = document.getElementById('wPacing').value.trim();
+    if (!date || !desc) { alert('Please enter a date and description.'); return; }
+
+    S.workouts.push({ id: uid(), date, desc, pacing, notes: [] });
+    S.workouts.sort((a,b) => a.date.localeCompare(b.date));
+    save();
+
+    document.getElementById('wDesc').value   = '';
+    document.getElementById('wPacing').value = '';
+    render();
+  }
+
+  function deleteWorkout(id) {
+    if (!confirm('Delete this workout?')) return;
+    S.workouts = S.workouts.filter(w => w.id !== id);
+    save();
+    render();
+  }
+
+  /* ── Note actions ──────────────────────────────────────────────────────── */
+  function saveNote(wid) {
+    const ta = document.getElementById('ni-' + wid);
+    const text = ta.value.trim();
+    if (!text) return;
+    const w = S.workouts.find(w => w.id === wid);
+    if (!w) return;
+    w.notes.push({ id: uid(), text, at: new Date().toISOString() });
+    save();
+    ta.value = '';
+    render();
+
+    // scroll back to this card after re-render
+    setTimeout(() => {
+      const el = document.getElementById('wcard-' + wid);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
+  }
+
+  /* ── HTML builders ─────────────────────────────────────────────────────── */
+  function bannerHtml(plan) {
+    const count = S.workouts.length;
+    const raceLine = plan.date ? ` · Race: ${fullDate(plan.date)}` : '';
+    return `
+      <div class="plan-banner">
+        <div class="plan-banner-race">${esc(plan.name)}</div>
+        <div class="plan-banner-distance">${esc(plan.dist)}</div>
+        <div class="plan-banner-meta">${count} workout${count !== 1 ? 's' : ''}${raceLine}</div>
+      </div>`;
+  }
+
+  function workoutHtml(w, isCoach) {
+    const today = todayISO();
+    const isToday   = w.date === today;
+    const isPast    = w.date < today;
+    const { month, day, dow } = parseDateParts(w.date);
+
+    const badge = isToday   ? '<span class="badge badge-today">Today</span>'
+                : isPast    ? '<span class="badge badge-past">Done</span>'
+                :             '<span class="badge badge-upcoming">Upcoming</span>';
+
+    const deleteBtn = isCoach
+      ? `<button class="delete-btn" onclick="deleteWorkout('${w.id}')" title="Delete">✕</button>`
+      : '';
+
+    const notesHtml = w.notes.length
+      ? w.notes.map(n => `
+          <div class="note-bubble">
+            ${esc(n.text)}
+            <div class="note-date">${new Date(n.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+          </div>`).join('')
+      : '<div class="note-empty">No notes yet.</div>';
+
+    const inputHtml = !isCoach ? `
+      <div class="note-input-row">
+        <textarea id="ni-${w.id}" placeholder="How did this feel? Any notes for your coach…"></textarea>
+        <button class="note-save-btn" onclick="saveNote('${w.id}')">Save</button>
+      </div>` : '';
+
+    const showNotes = w.notes.length > 0 || !isCoach;
+
+    return `
+      <div class="workout-card ${isToday ? 'is-today' : ''} ${isPast ? 'is-past' : ''}" id="wcard-${w.id}">
+        <div class="workout-row">
+          <div class="date-block">
+            <div class="date-mon">${month}</div>
+            <div class="date-day">${day}</div>
+            <div class="date-dow">${dow}</div>
+          </div>
+          <div class="workout-info">
+            <div class="workout-desc">${esc(w.desc)}</div>
+            ${w.pacing ? `<div class="workout-pacing">⏱ ${esc(w.pacing)}</div>` : ''}
+          </div>
+          <div class="workout-actions">
+            ${badge}
+            ${deleteBtn}
+          </div>
+        </div>
+        ${showNotes ? `
+          <div class="notes-panel">
+            <div class="notes-label">Trainee Notes</div>
+            ${notesHtml}
+            ${inputHtml}
+          </div>` : ''}
+      </div>`;
+  }
+
+  /* ── Render ────────────────────────────────────────────────────────────── */
+  function render() {
+    S.view === 'coach' ? renderCoach() : renderTrainee();
+  }
+
+  function renderCoach() {
+    const hasPlan = !!S.plan;
+    document.getElementById('setupSection').classList.toggle('hidden', hasPlan);
+    document.getElementById('planSection').classList.toggle('hidden', !hasPlan);
+    if (!hasPlan) return;
+
+    document.getElementById('coachBanner').innerHTML = bannerHtml(S.plan);
+
+    const list = document.getElementById('coachList');
+    if (!S.workouts.length) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <h3>No workouts yet</h3>
+          <p>Use the form above to add your first workout.</p>
+        </div>`;
+      return;
+    }
+
+    const today = todayISO();
+    list.innerHTML = `
+      <div class="section-header">
+        <div class="section-title">Workouts</div>
+        <div class="section-count">${S.workouts.length} total</div>
+      </div>
+      ${S.workouts.map(w => workoutHtml(w, true)).join('')}`;
+  }
+
+  function renderTrainee() {
+    const hasPlan = !!S.plan;
+    document.getElementById('traineeNoPlan').classList.toggle('hidden', hasPlan);
+    if (!hasPlan) {
+      document.getElementById('traineeBanner').innerHTML = '';
+      document.getElementById('traineeList').innerHTML = '';
+      return;
+    }
+
+    document.getElementById('traineeBanner').innerHTML = bannerHtml(S.plan);
+
+    const list = document.getElementById('traineeList');
+    if (!S.workouts.length) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🏃</div>
+          <h3>No workouts yet</h3>
+          <p>Your coach hasn't added any workouts yet.</p>
+        </div>`;
+      return;
+    }
+
+    const today = todayISO();
+    const upcoming = S.workouts.filter(w => w.date >= today);
+    const past     = S.workouts.filter(w => w.date <  today);
+
+    let html = '';
+
+    if (upcoming.length) {
+      html += `
+        <div class="section-header">
+          <div class="section-title">Upcoming</div>
+          <div class="section-count">${upcoming.length}</div>
+        </div>
+        ${upcoming.map(w => workoutHtml(w, false)).join('')}`;
+    }
+
+    if (past.length) {
+      html += `
+        <div class="section-header" style="margin-top:10px;">
+          <div class="section-title">Completed</div>
+          <div class="section-count">${past.length}</div>
+        </div>
+        ${[...past].reverse().map(w => workoutHtml(w, false)).join('')}`;
+    }
+
+    list.innerHTML = html;
+
+    // Scroll today's card into view
+    const todayCard = document.getElementById('wcard-' + (S.workouts.find(w => w.date === today) || {}).id);
+    if (todayCard) setTimeout(() => todayCard.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+  }
+
+  /* ── Init ──────────────────────────────────────────────────────────────── */
+  document.getElementById('wDate').value = todayISO();
+  setView(S.view || 'coach');
+</script>
+</body>
+</html>
