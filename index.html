@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Train With Me</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -46,6 +47,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
 
     .app-title {
@@ -55,6 +57,24 @@
     }
 
     .app-title span { color: var(--accent); }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Connection dot */
+    #connDot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+      transition: background 0.4s;
+    }
+    #connDot.live { background: #22c55e; }
+    #connDot.err  { background: #ef4444; }
 
     .view-toggle {
       display: flex;
@@ -89,6 +109,36 @@
     }
 
     .hidden { display: none !important; }
+
+    /* ── Loading overlay ── */
+    #loadingOverlay {
+      position: fixed;
+      inset: 0;
+      background: var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      color: white;
+      gap: 16px;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #loadingOverlay p {
+      font-size: 14px;
+      color: rgba(255,255,255,0.5);
+    }
 
     /* ── Cards ── */
     .card {
@@ -183,11 +233,13 @@
       width: 100%;
     }
 
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
     .btn-primary { background: var(--accent); color: white; }
-    .btn-primary:active { background: var(--accent-hover); }
+    .btn-primary:not(:disabled):active { background: var(--accent-hover); }
 
     .btn-danger { background: #fee2e2; color: #dc2626; }
-    .btn-danger:active { background: #fecaca; }
+    .btn-danger:not(:disabled):active { background: #fecaca; }
 
     /* ── Workout card ── */
     .workout-card {
@@ -272,8 +324,8 @@
       border-radius: 20px;
     }
 
-    .badge-today  { background: var(--today-border); color: white; }
-    .badge-past   { background: #e2e8f0; color: var(--text-muted); }
+    .badge-today    { background: var(--today-border); color: white; }
+    .badge-past     { background: #e2e8f0; color: var(--text-muted); }
     .badge-upcoming { background: #ede9fe; color: #6d28d9; }
 
     .delete-btn {
@@ -356,7 +408,8 @@
       transition: background 0.15s;
     }
 
-    .note-save-btn:active { background: var(--accent-hover); }
+    .note-save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .note-save-btn:not(:disabled):active { background: var(--accent-hover); }
 
     /* Section titles */
     .section-header {
@@ -418,12 +471,21 @@
 </head>
 <body>
 
+<!-- Loading overlay shown until initial DB fetch completes -->
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <p>Connecting…</p>
+</div>
+
 <header>
   <div class="header-inner">
     <div class="app-title">train<span>·</span>with<span>·</span>me</div>
-    <div class="view-toggle">
-      <button id="btnCoach" onclick="setView('coach')">Coach</button>
-      <button id="btnTrainee" onclick="setView('trainee')">Trainee</button>
+    <div class="header-right">
+      <div id="connDot" title="Sync status"></div>
+      <div class="view-toggle">
+        <button id="btnCoach" onclick="setView('coach')">Coach</button>
+        <button id="btnTrainee" onclick="setView('trainee')">Trainee</button>
+      </div>
     </div>
   </div>
 </header>
@@ -454,7 +516,7 @@
           <label>Race Date <span style="font-weight:400;opacity:.7;">(optional)</span></label>
           <input id="raceDate" type="date" />
         </div>
-        <button class="btn btn-primary" onclick="createPlan()">Create Plan</button>
+        <button id="btnCreatePlan" class="btn btn-primary" onclick="createPlan()">Create Plan</button>
       </div>
     </div>
 
@@ -476,7 +538,7 @@
           <label>Pacing Guidance <span style="font-weight:400;opacity:.7;">(optional)</span></label>
           <input id="wPacing" type="text" placeholder="e.g. Easy effort · 9:30–10:00/mi" />
         </div>
-        <button class="btn btn-primary" onclick="addWorkout()">Add Workout</button>
+        <button id="btnAddWorkout" class="btn btn-primary" onclick="addWorkout()">Add Workout</button>
       </div>
 
       <div id="coachList"></div>
@@ -484,7 +546,7 @@
       <div class="card">
         <div class="danger-zone">
           <p>Delete the entire plan and all workouts.</p>
-          <button class="btn btn-danger" onclick="resetPlan()">Reset Plan</button>
+          <button id="btnReset" class="btn btn-danger" onclick="resetPlan()">Reset Plan</button>
         </div>
       </div>
     </div>
@@ -506,21 +568,27 @@
 </main>
 
 <script>
-  /* ── Storage ───────────────────────────────────────────────────────────── */
-  const KEY = 'twm-v1';
+  /* ── Supabase config ──────────────────────────────────────────────────────
+     Replace these two values after creating your Supabase project.
+  ── */
+  const SUPABASE_URL  = 'https://kyonpvwlawcgtswtmphu.supabase.co';
+  const SUPABASE_KEY  = 'sb_publishable_mol9n2W8RKq9SNA3MT-T0A_3KyK6pq0';
 
-  function load() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || fresh(); }
-    catch { return fresh(); }
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  /* ── In-memory state (view preference stays local) ─────────────────────── */
+  let S = { plan: null, workouts: [] };
+  let lastSavedWid = null; // for scrolling after note save
+
+  function getViewPref() {
+    return localStorage.getItem('twm-view') || 'coach';
   }
 
-  function fresh() { return { plan: null, workouts: [], view: 'coach' }; }
+  function setViewPref(v) {
+    localStorage.setItem('twm-view', v);
+  }
 
-  function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
-
-  let S = load();
-
-  /* ── Helpers ───────────────────────────────────────────────────────────── */
+  /* ── Helpers ────────────────────────────────────────────────────────────── */
   function esc(s) {
     return String(s)
       .replace(/&/g,'&amp;').replace(/</g,'&lt;')
@@ -549,12 +617,77 @@
     });
   }
 
-  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function uid() { return crypto.randomUUID(); }
 
-  /* ── View switch ───────────────────────────────────────────────────────── */
+  /* ── Connection indicator ───────────────────────────────────────────────── */
+  function setConnected(state) {
+    // state: 'connecting' | 'live' | 'err'
+    const dot = document.getElementById('connDot');
+    dot.className = state === 'live' ? 'live' : state === 'err' ? 'err' : '';
+    dot.title = state === 'live' ? 'Live sync on'
+               : state === 'err' ? 'Sync error — check connection'
+               : 'Connecting…';
+  }
+
+  /* ── Remote data ────────────────────────────────────────────────────────── */
+  async function loadFromDB() {
+    const [{ data: planRows, error: pe }, { data: workoutRows, error: we }, { data: noteRows, error: ne }] =
+      await Promise.all([
+        sb.from('plan').select('*'),
+        sb.from('workouts').select('*').order('date'),
+        sb.from('notes').select('*').order('created_at')
+      ]);
+
+    if (pe || we || ne) {
+      console.error('Load error:', pe || we || ne);
+      return;
+    }
+
+    S.plan = planRows?.[0]
+      ? { name: planRows[0].name, dist: planRows[0].dist, date: planRows[0].race_date }
+      : null;
+
+    // Group notes by workout_id
+    const notesByWorkout = {};
+    for (const n of (noteRows || [])) {
+      (notesByWorkout[n.workout_id] ||= []).push({
+        id: n.id, text: n.text, at: n.created_at
+      });
+    }
+
+    S.workouts = (workoutRows || []).map(w => ({
+      id: w.id,
+      date: w.date,
+      desc: w.description,
+      pacing: w.pacing || '',
+      notes: notesByWorkout[w.id] || []
+    }));
+  }
+
+  /* ── Real-time subscription ─────────────────────────────────────────────── */
+  function subscribeRealtime() {
+    sb.channel('plan-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'plan'     }, handleChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'workouts' }, handleChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notes'    }, handleChange)
+      .subscribe(status => {
+        setConnected(status === 'SUBSCRIBED' ? 'live' : 'connecting');
+      });
+  }
+
+  async function handleChange() {
+    await loadFromDB();
+    render();
+    // Scroll to the card that just had a note saved (on the other device)
+    if (lastSavedWid) {
+      const el = document.getElementById('wcard-' + lastSavedWid);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  /* ── View switch ────────────────────────────────────────────────────────── */
   function setView(v) {
-    S.view = v;
-    save();
+    setViewPref(v);
     document.getElementById('coachView').classList.toggle('hidden', v !== 'coach');
     document.getElementById('traineeView').classList.toggle('hidden', v !== 'trainee');
     document.getElementById('btnCoach').classList.toggle('active', v === 'coach');
@@ -562,68 +695,97 @@
     render();
   }
 
-  /* ── Plan actions ──────────────────────────────────────────────────────── */
-  function createPlan() {
+  /* ── Plan actions ───────────────────────────────────────────────────────── */
+  async function createPlan() {
     const name = document.getElementById('raceName').value.trim();
     const dist = document.getElementById('raceDistance').value.trim();
-    const date = document.getElementById('raceDate').value;
+    const race_date = document.getElementById('raceDate').value || null;
     if (!name || !dist) { alert('Please enter a race name and distance.'); return; }
-    S.plan = { name, dist, date };
-    S.workouts = [];
-    save();
-    render();
+
+    const btn = document.getElementById('btnCreatePlan');
+    btn.disabled = true;
+    try {
+      const { error } = await sb.from('plan')
+        .upsert({ id: 'default', name, dist, race_date });
+      if (error) { alert('Error creating plan: ' + error.message); return; }
+      await loadFromDB();
+      render();
+    } finally {
+      btn.disabled = false;
+    }
   }
 
-  function resetPlan() {
+  async function resetPlan() {
     if (!confirm('Delete the entire plan and all workouts? This cannot be undone.')) return;
-    S = fresh();
-    save();
-    render();
+    const btn = document.getElementById('btnReset');
+    btn.disabled = true;
+    try {
+      // Deleting the plan cascades to workouts, which cascades to notes
+      await sb.from('plan').delete().eq('id', 'default');
+      await loadFromDB();
+      render();
+    } finally {
+      btn.disabled = false;
+    }
   }
 
-  /* ── Workout actions ───────────────────────────────────────────────────── */
-  function addWorkout() {
+  /* ── Workout actions ────────────────────────────────────────────────────── */
+  async function addWorkout() {
     const date   = document.getElementById('wDate').value;
     const desc   = document.getElementById('wDesc').value.trim();
     const pacing = document.getElementById('wPacing').value.trim();
     if (!date || !desc) { alert('Please enter a date and description.'); return; }
 
-    S.workouts.push({ id: uid(), date, desc, pacing, notes: [] });
-    S.workouts.sort((a,b) => a.date.localeCompare(b.date));
-    save();
-
-    document.getElementById('wDesc').value   = '';
-    document.getElementById('wPacing').value = '';
-    render();
+    const btn = document.getElementById('btnAddWorkout');
+    btn.disabled = true;
+    try {
+      const { error } = await sb.from('workouts')
+        .insert({ id: uid(), plan_id: 'default', date, description: desc, pacing: pacing || null });
+      if (error) { alert('Error saving workout: ' + error.message); return; }
+      document.getElementById('wDesc').value   = '';
+      document.getElementById('wPacing').value = '';
+      await loadFromDB();
+      render();
+    } finally {
+      btn.disabled = false;
+    }
   }
 
-  function deleteWorkout(id) {
+  async function deleteWorkout(id) {
     if (!confirm('Delete this workout?')) return;
-    S.workouts = S.workouts.filter(w => w.id !== id);
-    save();
+    const { error } = await sb.from('workouts').delete().eq('id', id);
+    if (error) { alert('Error deleting workout: ' + error.message); return; }
+    await loadFromDB();
     render();
   }
 
-  /* ── Note actions ──────────────────────────────────────────────────────── */
-  function saveNote(wid) {
-    const ta = document.getElementById('ni-' + wid);
+  /* ── Note actions ───────────────────────────────────────────────────────── */
+  async function saveNote(wid) {
+    const ta   = document.getElementById('ni-' + wid);
+    const btn  = document.getElementById('ns-' + wid);
     const text = ta.value.trim();
     if (!text) return;
-    const w = S.workouts.find(w => w.id === wid);
-    if (!w) return;
-    w.notes.push({ id: uid(), text, at: new Date().toISOString() });
-    save();
-    ta.value = '';
-    render();
 
-    // scroll back to this card after re-render
-    setTimeout(() => {
-      const el = document.getElementById('wcard-' + wid);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 60);
+    btn.disabled = true;
+    try {
+      const { error } = await sb.from('notes')
+        .insert({ id: uid(), workout_id: wid, text });
+      if (error) { alert('Error saving note: ' + error.message); return; }
+      ta.value = '';
+      lastSavedWid = wid;
+      await loadFromDB();
+      render();
+      setTimeout(() => {
+        const el = document.getElementById('wcard-' + wid);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        lastSavedWid = null;
+      }, 60);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
-  /* ── HTML builders ─────────────────────────────────────────────────────── */
+  /* ── HTML builders ──────────────────────────────────────────────────────── */
   function bannerHtml(plan) {
     const count = S.workouts.length;
     const raceLine = plan.date ? ` · Race: ${fullDate(plan.date)}` : '';
@@ -637,13 +799,13 @@
 
   function workoutHtml(w, isCoach) {
     const today = todayISO();
-    const isToday   = w.date === today;
-    const isPast    = w.date < today;
+    const isToday = w.date === today;
+    const isPast  = w.date < today;
     const { month, day, dow } = parseDateParts(w.date);
 
-    const badge = isToday   ? '<span class="badge badge-today">Today</span>'
-                : isPast    ? '<span class="badge badge-past">Done</span>'
-                :             '<span class="badge badge-upcoming">Upcoming</span>';
+    const badge = isToday ? '<span class="badge badge-today">Today</span>'
+                : isPast  ? '<span class="badge badge-past">Done</span>'
+                :           '<span class="badge badge-upcoming">Upcoming</span>';
 
     const deleteBtn = isCoach
       ? `<button class="delete-btn" onclick="deleteWorkout('${w.id}')" title="Delete">✕</button>`
@@ -660,7 +822,7 @@
     const inputHtml = !isCoach ? `
       <div class="note-input-row">
         <textarea id="ni-${w.id}" placeholder="How did this feel? Any notes for your coach…"></textarea>
-        <button class="note-save-btn" onclick="saveNote('${w.id}')">Save</button>
+        <button id="ns-${w.id}" class="note-save-btn" onclick="saveNote('${w.id}')">Save</button>
       </div>` : '';
 
     const showNotes = w.notes.length > 0 || !isCoach;
@@ -691,9 +853,9 @@
       </div>`;
   }
 
-  /* ── Render ────────────────────────────────────────────────────────────── */
+  /* ── Render ─────────────────────────────────────────────────────────────── */
   function render() {
-    S.view === 'coach' ? renderCoach() : renderTrainee();
+    getViewPref() === 'coach' ? renderCoach() : renderTrainee();
   }
 
   function renderCoach() {
@@ -715,7 +877,6 @@
       return;
     }
 
-    const today = todayISO();
     list.innerHTML = `
       <div class="section-header">
         <div class="section-title">Workouts</div>
@@ -746,7 +907,7 @@
       return;
     }
 
-    const today = todayISO();
+    const today    = todayISO();
     const upcoming = S.workouts.filter(w => w.date >= today);
     const past     = S.workouts.filter(w => w.date <  today);
 
@@ -772,14 +933,26 @@
 
     list.innerHTML = html;
 
-    // Scroll today's card into view
     const todayCard = document.getElementById('wcard-' + (S.workouts.find(w => w.date === today) || {}).id);
     if (todayCard) setTimeout(() => todayCard.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
   }
 
-  /* ── Init ──────────────────────────────────────────────────────────────── */
-  document.getElementById('wDate').value = todayISO();
-  setView(S.view || 'coach');
+  /* ── Init ───────────────────────────────────────────────────────────────── */
+  (async () => {
+    document.getElementById('wDate').value = todayISO();
+    setConnected('connecting');
+
+    try {
+      await loadFromDB();
+    } catch (e) {
+      console.error('Failed to load data:', e);
+      setConnected('err');
+    }
+
+    document.getElementById('loadingOverlay').classList.add('hidden');
+    setView(getViewPref());
+    subscribeRealtime();
+  })();
 </script>
 </body>
 </html>
